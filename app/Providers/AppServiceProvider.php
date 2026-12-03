@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Listeners\ApplySasPayOutcome;
 use App\Notifications\Channels\LogChannel;
 use App\Services\CartService;
 use App\Services\MoneyFusionService;
@@ -13,6 +14,9 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Simonet85\LaravelMoneyFusion\MoneyFusionService as PackageMoneyFusionService;
+use Simonet85\LaravelSasPay\Events\SasPayPaymentFailed;
+use Simonet85\LaravelSasPay\Events\SasPayPaymentRequiresVerification;
+use Simonet85\LaravelSasPay\Events\SasPayPaymentSucceeded;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
 
         // SMS fallback in local/testing: the one-time code is written to the log instead of being sent
         Notification::extend('log', fn () => new LogChannel);
+
+        // Signed SasPay webhooks: settle the order behind the transaction
+        Event::listen(SasPayPaymentSucceeded::class, ApplySasPayOutcome::class);
+        Event::listen(SasPayPaymentFailed::class, ApplySasPayOutcome::class);
+        Event::listen(SasPayPaymentRequiresVerification::class, ApplySasPayOutcome::class);
 
         // Forcer HTTPS en développement avec ngrok
         if ($this->app->environment('local') && config('app.force_https', false)) {

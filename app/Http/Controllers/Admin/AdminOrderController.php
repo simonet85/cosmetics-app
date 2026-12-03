@@ -9,6 +9,7 @@ use App\Queries\OrderListQuery;
 use App\Services\InvoicePdf;
 use App\Services\OrderWorkflow;
 use App\Services\PaymentVerifier;
+use App\Services\SasPayPaymentVerifier;
 use App\Support\OrderLabels;
 use Illuminate\Http\Request;
 
@@ -74,21 +75,33 @@ class AdminOrderController extends Controller
     }
 
     /**
-     * Ask MoneyFusion for the real status of this order's payment and apply it.
+     * Ask the order's payment gateway for the real status of its payment and apply it.
      */
-    public function checkPayment(Order $order, PaymentVerifier $verifier)
+    public function checkPayment(Order $order, PaymentVerifier $verifier, SasPayPaymentVerifier $sasPayVerifier)
     {
-        $outcome = $order->payment_method === 'moneyfusion' ? $verifier->verifyOrder($order) : null;
+        $gateway = match ($order->payment_method) {
+            'moneyfusion' => 'MoneyFusion',
+            'saspay' => 'SasPay',
+            default => null,
+        };
+
+        if ($gateway === null) {
+            return back()->with('error', 'Aucun paiement MoneyFusion ou SasPay à vérifier pour cette commande.');
+        }
+
+        $outcome = $order->payment_method === 'saspay'
+            ? $sasPayVerifier->verifyOrder($order)
+            : $verifier->verifyOrder($order);
 
         $order->refresh();
 
         return match ($outcome) {
-            null => back()->with('error', 'Aucun paiement MoneyFusion à vérifier pour cette commande.'),
-            PaymentVerifier::PAID => back()->with('success', 'Paiement confirmé par MoneyFusion : la commande est marquée payée.'),
-            PaymentVerifier::FAILED => back()->with('success', 'MoneyFusion indique que le paiement a échoué : la commande est annulée et son stock remis en vente.'),
-            PaymentVerifier::CANCELLED => back()->with('success', 'MoneyFusion indique que le paiement a été annulé : la commande est annulée et son stock remis en vente.'),
-            PaymentVerifier::PENDING => back()->with('success', 'Le paiement est toujours en attente chez MoneyFusion. Aucun changement.'),
-            default => back()->with('error', 'Impossible de joindre MoneyFusion pour le moment. Réessayez dans quelques instants.'),
+            null => back()->with('error', "Aucun paiement {$gateway} à vérifier pour cette commande."),
+            PaymentVerifier::PAID => back()->with('success', "Paiement confirmé par {$gateway} : la commande est marquée payée."),
+            PaymentVerifier::FAILED => back()->with('success', "{$gateway} indique que le paiement a échoué : la commande est annulée et son stock remis en vente."),
+            PaymentVerifier::CANCELLED => back()->with('success', "{$gateway} indique que le paiement a été annulé : la commande est annulée et son stock remis en vente."),
+            PaymentVerifier::PENDING => back()->with('success', "Le paiement est toujours en attente chez {$gateway}. Aucun changement."),
+            default => back()->with('error', "Impossible de joindre {$gateway} pour le moment. Réessayez dans quelques instants."),
         };
     }
 }

@@ -299,6 +299,58 @@
                             </form>
                         @endif
                     @endif
+
+                    @if($order->payment_method === 'saspay')
+                        @php $sasPayment = $order->sasPayPayment; @endphp
+                        @if($sasPayment)
+                            <hr class="my-2">
+                            <div class="flex justify-between gap-4">
+                                <span class="text-gray-600">Réseau</span>
+                                <span class="font-medium text-right">{{ $sasPayment->method ?: '—' }}</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="text-gray-600">N° de transaction SasPay</span>
+                                <span class="font-mono text-xs break-all text-right ml-4">{{ $sasPayment->provider_id ?: '—' }}</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="text-gray-600">Montant</span>
+                                <span class="font-medium text-right">{{ $sasPayment->amount }} {{ $sasPayment->currency }}</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="text-gray-600">Statut chez SasPay</span>
+                                <span class="font-medium text-right">{{ $sasPayment->provider_status ?: $sasPayment->statusValue()->value }}</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="text-gray-600">Paiement créé le</span>
+                                <span class="font-medium text-right">{{ $sasPayment->created_at->format('d/m/Y H:i') }}</span>
+                            </div>
+                            @if($sasPayment->paid_at)
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-gray-600">Payé le</span>
+                                    <span class="font-medium text-right">{{ $sasPayment->paid_at->format('d/m/Y H:i') }}</span>
+                                </div>
+                            @endif
+                        @endif
+
+                        @if($sasPayment?->checkout_url)
+                            <div class="pt-2">
+                                <a href="{{ $sasPayment->checkout_url }}" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-2 text-sm text-green hover:text-green-deep">
+                                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>Ouvrir le lien de paiement
+                                </a>
+                            </div>
+                        @endif
+
+                        @if($order->payment_status !== 'paid')
+                            <form action="{{ route('admin.orders.check-payment', $order) }}" method="POST" class="pt-3">
+                                @csrf
+                                <button type="submit" class="w-full px-4 py-2 bg-green text-white rounded-lg hover:bg-green-deep transition-colors">
+                                    <i class="fas fa-sync-alt mr-2" aria-hidden="true"></i>Vérifier le paiement
+                                </button>
+                                <p class="text-xs text-gray-500 mt-1">Interroge SasPay et met la commande à jour.</p>
+                            </form>
+                        @endif
+                    @endif
                 </div>
             </div>
 

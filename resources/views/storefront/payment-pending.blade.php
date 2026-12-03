@@ -3,12 +3,16 @@
         {{-- Waiting --}}
         <div id="pending-box" class="{{ $failed ? 'hidden' : '' }}">
             <x-storefront.status-page tone="warning" icon="alert" :title="__('Paiement en cours')">
-                <p>{{ __('Nous attendons la confirmation de votre paiement par MoneyFusion. Cette page se met à jour toute seule : vous n\'avez rien à faire.') }}</p>
+                <p>{{ $order->payment_method === 'saspay'
+                    ? __('Nous attendons la confirmation de votre paiement par SasPay. Cette page se met à jour toute seule : vous n\'avez rien à faire.')
+                    : __('Nous attendons la confirmation de votre paiement par MoneyFusion. Cette page se met à jour toute seule : vous n\'avez rien à faire.') }}</p>
 
-                @if ($order->moneyfusion_payment_url && $order->payment_status === 'pending')
+                @php $payUrl = $order->payment_method === 'saspay' ? $order->sasPayPayment?->checkout_url : $order->moneyfusion_payment_url; @endphp
+
+                @if ($payUrl && $order->payment_status === 'pending')
                     <div class="space-y-2">
-                        <x-ui.button :href="$order->moneyfusion_payment_url" target="_blank" rel="noopener">{{ __('Payer maintenant') }}</x-ui.button>
-                        <p class="text-sm text-ink-muted">{{ __('Le paiement s\'ouvre dans un nouvel onglet. Gardez cette page ouverte : elle affichera la confirmation dès que MoneyFusion aura validé le paiement.') }}</p>
+                        <x-ui.button :href="$payUrl" target="_blank" rel="noopener">{{ __('Payer maintenant') }}</x-ui.button>
+                        <p class="text-sm text-ink-muted">{{ __('Le paiement s\'ouvre dans un nouvel onglet. Gardez cette page ouverte : elle affichera la confirmation dès que le paiement aura été validé.') }}</p>
                     </div>
                 @endif
 

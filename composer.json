@@ -15,6 +15,7 @@
         "laravel/vonage-notification-channel": "^3.4",
         "simonet85/laravel-deepl": "^1.0",
         "simonet85/laravel-moneyfusion": "^1.1",
+        "simonet85/laravel-saspay": "^1.0",
         "spatie/laravel-one-time-passwords": "1.0.7",
         "spatie/laravel-permission": "^6.22"
     },

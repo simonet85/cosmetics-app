@@ -32,6 +32,10 @@
         <env name="MONEYFUSION_API_URL" value="https://moneyfusion.test/pay" force="true"/>
         <env name="MONEYFUSION_APP_KEY" value="test/test-key" force="true"/>
         <env name="MONEYFUSION_CHECK_PAYMENT_URL" value="https://moneyfusion.test/paiementNotif" force="true"/>
+        <env name="SASPAY_ENVIRONMENT" value="sandbox" force="true"/>
+        <env name="SASPAY_BASE_URL" value="https://saspay.test/api/v1" force="true"/>
+        <env name="SASPAY_API_KEY" value="sk_test_cosmetics" force="true"/>
+        <env name="SASPAY_WEBHOOK_SECRET" value="whsec_cosmetics_test" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

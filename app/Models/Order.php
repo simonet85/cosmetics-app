@@ -125,6 +125,11 @@ class Order extends Model
         return $this->hasOne(\Simonet85\LaravelMoneyFusion\Models\MoneyFusionPayment::class, 'order_id')->latestOfMany();
     }
 
+    public function sasPayPayment()
+    {
+        return $this->morphOne(\Simonet85\LaravelSasPay\Models\SasPayTransaction::class, 'payable')->latestOfMany();
+    }
+
     /** The customer's name for the admin lists: the account's, else the shipping address's. */
     public function customerName(): string
     {

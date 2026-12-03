@@ -4,25 +4,28 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Services\PaymentVerifier;
+use App\Services\SasPayPaymentVerifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PaymentStatusController extends Controller
 {
-    /** Seconds during which a recent check is reused instead of asking MoneyFusion again. */
+    /** Seconds during which a recent check is reused instead of asking the gateway again. */
     private const MIN_SECONDS_BETWEEN_CHECKS = 10;
 
     /**
      * Current payment state of an order, for the pending page and the order page.
      * Owner or signed link only. When the payment is still pending it asks the gateway (rate limited).
      */
-    public function show(Request $request, Order $order, PaymentVerifier $verifier): JsonResponse
+    public function show(Request $request, Order $order, PaymentVerifier $verifier, SasPayPaymentVerifier $sasPayVerifier): JsonResponse
     {
         abort_unless($order->isViewableBy($request->user(), $request), 403);
 
-        $outcome = $order->payment_method === 'moneyfusion'
-            ? $verifier->verifyOrder($order, self::MIN_SECONDS_BETWEEN_CHECKS)
-            : null;
+        $outcome = match ($order->payment_method) {
+            'moneyfusion' => $verifier->verifyOrder($order, self::MIN_SECONDS_BETWEEN_CHECKS),
+            'saspay' => $sasPayVerifier->verifyOrder($order, self::MIN_SECONDS_BETWEEN_CHECKS),
+            default => null,
+        };
 
         $order->refresh();
 

@@ -31,7 +31,7 @@
                     'link' => '<a href="'.e(route('pages.contact')).'" class="font-semibold underline">'.e(__('contactez-nous')).'</a>',
                 ]) !!}</p>
             @endif
-            @if (! $paid && ! $cancelled && $method === 'moneyfusion')
+            @if (! $paid && ! $cancelled && in_array($method, ['moneyfusion', 'saspay'], true))
                 <x-ui.button :href="$order->pendingUrl()" class="w-full sm:w-auto">{{ __('Suivre mon paiement') }}</x-ui.button>
             @endif
         </x-storefront.status-page>

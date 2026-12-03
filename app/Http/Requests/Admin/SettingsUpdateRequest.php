@@ -36,7 +36,7 @@ class SettingsUpdateRequest extends FormRequest
             'home_offer_text' => ['nullable', 'string', 'max:300'],
         ];
 
-        foreach (['moneyfusion', 'credit_card', 'paypal', 'bank_transfer', 'cash_on_delivery'] as $method) {
+        foreach (['moneyfusion', 'saspay', 'credit_card', 'paypal', 'bank_transfer', 'cash_on_delivery'] as $method) {
             $rules["payment_{$method}_enabled"] = ['nullable', 'in:0,1'];
         }
 

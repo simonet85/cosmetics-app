@@ -10,7 +10,8 @@ class PaymentMethods
 {
     /** @var array<string, string> */
     public const LABELS = [
-        'moneyfusion' => 'Mobile money',
+        'moneyfusion' => 'Mobile money (MoneyFusion)',
+        'saspay' => 'Mobile money (SasPay)',
         'cash_on_delivery' => 'Paiement à la livraison',
         'bank_transfer' => 'Virement bancaire',
         'credit_card' => 'Carte bancaire',

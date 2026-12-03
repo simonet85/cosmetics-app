@@ -5,6 +5,7 @@
     $methods = collect(\App\Support\PaymentMethods::labels())->filter(fn ($label, $key) => $enabledPaymentMethods[$key] ?? false);
     $descriptions = [
         'moneyfusion' => __('Orange Money, MTN Money, Wave et autres, via MoneyFusion. Vous êtes redirigé pour confirmer le paiement.'),
+        'saspay' => __('Orange Money, MTN Money, Wave et autres, via SasPay. Vous êtes redirigé pour confirmer le paiement.'),
         'cash_on_delivery' => __('Vous payez en espèces à la réception de votre commande.'),
         'bank_transfer' => __('Vous payez par virement bancaire. La commande est traitée à réception du virement.'),
         'credit_card' => __('Paiement par carte bancaire.'),

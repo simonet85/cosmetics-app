@@ -3,7 +3,7 @@
 
     $shipping = $order->shipping_address ?? [];
     $cancelled = $order->status === 'cancelled';
-    $canPay = $order->payment_method === 'moneyfusion' && $order->payment_status === 'pending' && ! $cancelled;
+    $canPay = in_array($order->payment_method, ['moneyfusion', 'saspay'], true) && $order->payment_status === 'pending' && ! $cancelled;
     $canCancel = $order->status === 'pending';
 @endphp
 
@@ -55,7 +55,8 @@
 
                     @if ($canPay)
                         <div class="mt-4 grid gap-3" data-payment-poll data-status-url="{{ $order->paymentStatusUrl() }}">
-                            <x-ui.button :href="$order->moneyfusion_payment_url ?: $order->pendingUrl()" class="w-full">{{ __('Régler cette commande') }}</x-ui.button>
+                            @php $payUrl = $order->payment_method === 'saspay' ? $order->sasPayPayment?->checkout_url : $order->moneyfusion_payment_url; @endphp
+                            <x-ui.button :href="$payUrl ?: $order->pendingUrl()" class="w-full">{{ __('Régler cette commande') }}</x-ui.button>
                             <p id="payment-check-message" class="text-sm text-ink-muted" role="status" aria-live="polite">{{ __('Déjà payé ? Le statut se met à jour tout seul.') }}</p>
                             <x-ui.button type="button" variant="secondary" id="payment-check-button" class="w-full">{{ __('Vérifier maintenant') }}</x-ui.button>
                         </div>

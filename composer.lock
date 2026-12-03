@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "df475da0c99630bd7cb6eeb5b4cff4bb",
+    "content-hash": "289e1758c30d28b978e038f3a349eb57",
     "packages": [
         {
             "name": "barryvdh/laravel-dompdf",
@@ -4894,6 +4894,73 @@
                 "source": "https://github.com/simonet85/laravel-moneyfusion/tree/v1.1.1"
             },
             "time": "2026-10-22T10:36:01+00:00"
+        },
+        {
+            "name": "simonet85/laravel-saspay",
+            "version": "v1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/simonet85/saspay-money-package.git",
+                "reference": "bd19dee799051b304f21fdb0fbb8680fee41fa85"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/simonet85/saspay-money-package/zipball/bd19dee799051b304f21fdb0fbb8680fee41fa85",
+                "reference": "bd19dee799051b304f21fdb0fbb8680fee41fa85",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/cache": "^10.0|^11.0|^12.0",
+                "illuminate/database": "^10.0|^11.0|^12.0",
+                "illuminate/http": "^10.0|^11.0|^12.0",
+                "illuminate/support": "^10.0|^11.0|^12.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^8.0|^9.0|^10.0",
+                "phpunit/phpunit": "^10.5|^11.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "SasPay": "Simonet85\\LaravelSasPay\\Facades\\SasPay"
+                    },
+                    "providers": [
+                        "Simonet85\\LaravelSasPay\\SasPayServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Simonet85\\LaravelSasPay\\": "src/",
+                    "Simonet85\\LaravelSasPay\\Database\\Factories\\": "database/factories/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Simonet",
+                    "email": "christian.85@live.fr"
+                }
+            ],
+            "description": "Laravel package for the SasPay API: mobile money and card payments, payouts, wallet and signed webhooks.",
+            "keywords": [
+                "laravel",
+                "mobile-money",
+                "payment",
+                "payment-gateway",
+                "saspay",
+                "webhook"
+            ],
+            "support": {
+                "issues": "https://github.com/simonet85/saspay-money-package/issues",
+                "source": "https://github.com/simonet85/saspay-money-package/tree/v1.0.0"
+            },
+            "time": "2026-12-03T14:29:56+00:00"
         },
         {
             "name": "spatie/laravel-one-time-passwords",

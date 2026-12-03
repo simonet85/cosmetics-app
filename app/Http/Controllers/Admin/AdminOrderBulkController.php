@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderWorkflow;
 use App\Services\PaymentVerifier;
+use App\Services\SasPayPaymentVerifier;
 use App\Support\OrderLabels;
 use Illuminate\Http\Request;
 
@@ -38,7 +39,7 @@ class AdminOrderBulkController extends Controller
         );
     }
 
-    public function checkPayments(Request $request, PaymentVerifier $verifier)
+    public function checkPayments(Request $request, PaymentVerifier $verifier, SasPayPaymentVerifier $sasPayVerifier)
     {
         $data = $request->validate([
             'ids' => ['required', 'array', 'min:1', 'max:20'],
@@ -46,7 +47,7 @@ class AdminOrderBulkController extends Controller
         ]);
 
         $orders = Order::whereIn('id', array_unique($data['ids']))
-            ->where('payment_method', 'moneyfusion')
+            ->whereIn('payment_method', ['moneyfusion', 'saspay'])
             ->where('payment_status', '!=', 'paid')
             ->get();
 
@@ -66,7 +67,9 @@ class AdminOrderBulkController extends Controller
                 usleep($pause * 1000);
             }
 
-            $outcome = $verifier->verifyOrder($order);
+            $outcome = $order->payment_method === 'saspay'
+                ? $sasPayVerifier->verifyOrder($order)
+                : $verifier->verifyOrder($order);
 
             match ($outcome) {
                 PaymentVerifier::PAID => $counts[PaymentVerifier::PAID]++,
@@ -78,7 +81,7 @@ class AdminOrderBulkController extends Controller
         }
 
         if ($orders->isEmpty()) {
-            return back()->with('error', "Aucune des commandes sélectionnées n'a de paiement MoneyFusion à vérifier.");
+            return back()->with('error', "Aucune des commandes sélectionnées n'a de paiement MoneyFusion ou SasPay à vérifier.");
         }
 
         $summary = "{$orders->count()} paiement(s) vérifié(s) : "
@@ -87,7 +90,7 @@ class AdminOrderBulkController extends Controller
             ."{$counts[PaymentVerifier::PENDING]} toujours en attente";
 
         if ($counts['unreachable'] > 0) {
-            $summary .= ", {$counts['unreachable']} non vérifiable(s) (MoneyFusion injoignable)";
+            $summary .= ", {$counts['unreachable']} non vérifiable(s) (passerelle injoignable)";
         }
 
         return back()->with('success', $summary.'.');

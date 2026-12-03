@@ -26,6 +26,19 @@ Schedule::call(fn () => Artisan::call('moneyfusion:check-pending', ['--age' => 1
     ->dailyAt('03:00')
     ->withoutOverlapping();
 
+// SasPay: ask the API about transactions whose webhook never arrived. Skipped when the gateway is
+// switched off or has no key, so the schedule stays quiet in shops that do not use SasPay.
+Schedule::call(function () {
+    if (getSetting('payment_saspay_enabled', '1') !== '1' || ! config('saspay.api_key')) {
+        return;
+    }
+
+    Artisan::call('saspay:verify-pending', ['--limit' => 100]);
+})
+    ->name('saspay:verify-pending')
+    ->everyTenMinutes()
+    ->withoutOverlapping(15);
+
 // Newsletter: a small batch every minute, under the 60-second cron tick (no queue worker in production).
 // The command resumes the campaign from its saved cursor.
 Schedule::call(fn () => Artisan::call('newsletter:send', [

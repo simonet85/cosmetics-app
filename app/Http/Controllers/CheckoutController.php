@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\CartService;
 use App\Services\CouponService;
+use App\Services\SasPayGateway;
 use App\Support\CheckoutToken;
 use App\Support\PaymentMethods;
 use Illuminate\Http\RedirectResponse;
@@ -87,7 +88,7 @@ class CheckoutController extends Controller
             'phone' => 'required|string|max:20',
             'city' => 'required|string|max:255',
             'quartier' => 'required|string|max:255',
-            'payment_method' => 'required|in:credit_card,paypal,bank_transfer,cash_on_delivery,moneyfusion',
+            'payment_method' => 'required|in:credit_card,paypal,bank_transfer,cash_on_delivery,moneyfusion,saspay',
             'billing_same_as_shipping' => 'nullable',
             // Billing address fields (required only when checkbox is NOT checked)
             'billing_first_name' => 'required_without:billing_same_as_shipping|nullable|string|max:255',
@@ -186,7 +187,8 @@ class CheckoutController extends Controller
 
     private function toOrder(Order $order): RedirectResponse
     {
-        if ($order->moneyfusion_payment_url && $order->payment_status === 'pending') {
+        if ($order->payment_status === 'pending'
+            && ($order->moneyfusion_payment_url || $order->payment_method === 'saspay')) {
             return redirect($order->pendingUrl());
         }
 
@@ -369,7 +371,33 @@ class CheckoutController extends Controller
                 }
             }
 
-            // Clear cart for non-MoneyFusion payments
+            // Handle SasPay payment
+            if ($request->payment_method === 'saspay') {
+                try {
+                    // Like MoneyFusion, the customer waits on the pending page: SasPay has no return URL
+                    // on softpay, so this tab follows the payment through the status endpoint.
+                    $transaction = app(SasPayGateway::class)->startPayment($order);
+
+                    if ($transaction->provider_id === '') {
+                        throw new \RuntimeException('SasPay did not return a payment id.');
+                    }
+
+                    DB::commit();
+                    $this->rememberOrder($key, $order);
+                    $this->coupons->forget();
+
+                    return redirect($order->pendingUrl());
+                } catch (Throwable $e) {
+                    DB::rollBack();
+                    report($e);
+
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', __('Le paiement mobile n\'a pas pu être lancé. Votre panier est conservé : réessayez ou choisissez un autre mode de paiement.'));
+                }
+            }
+
+            // Clear cart for payments that settle immediately (gateways above keep it until confirmed)
             $this->cart->clear();
 
             DB::commit();
